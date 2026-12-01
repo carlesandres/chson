@@ -31,7 +31,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "fumadocs-core": "16.7.10",
-    "fumadocs-mdx": "14.2.11",
+    "fumadocs-mdx": "15.6.4",
     "fumadocs-ui": "16.7.10",
     "immer": "11.1.4",
     "lodash": "^4.18.1",
