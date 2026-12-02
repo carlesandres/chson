@@ -209,6 +209,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs a single `validate` job on PRs 
 3. `npm run lint:check`
 4. `npm test`
 
+Turbo remote cache: only pushes to `main` use it, through Vercel OIDC (`vercel/setup-turborepo-remote-cache-action` and the `TURBO_TEAM` Actions variable). PR runs use the local cache only; no `TURBO_TOKEN` secret is read.
+
 ## ChSON Schema Structure
 
 Based on cognitive retrieval theory:

@@ -9,8 +9,11 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
     env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
 
     steps:
@@ -25,6 +28,12 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Set up Turborepo remote cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: vercel/setup-turborepo-remote-cache-action@49d7b1b46ba4c9251e1977986bfe18336feabc8f # v1.1.0
+        with:
+          team: ${{ vars.TURBO_TEAM }}
 
       - name: Validate ChSON files
         run: npm run validate
