@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { RootProvider } from 'fumadocs-ui/provider/next';
+import { Analytics } from '@vercel/analytics/next';
 import 'app/globals.css';
 
 export const metadata: Metadata = {
@@ -20,13 +21,6 @@ interface LayoutProps {
 export default function RootLayout({ children }: LayoutProps) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <script
-          defer
-          data-domain="chson.dev"
-          src="https://plausible.io/js/script.tagged-events.js"
-        ></script>
-      </head>
       <body className="flex min-h-screen flex-col">
         <RootProvider>
           {/* Background gradient effect */}
@@ -36,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps) {
           />
           {children}
         </RootProvider>
+        <Analytics />
       </body>
     </html>
   );
