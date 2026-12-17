@@ -24,6 +24,12 @@ const config: NextConfig = {
         destination: '/api/schema.json',
         permanent: true,
       },
+      {
+        // The registries docs page was removed with the shadcn registry tooling (CHS-136)
+        source: '/docs/registries',
+        destination: '/docs',
+        permanent: true,
+      },
     ];
   },
   async headers() {
