@@ -1,7 +1,7 @@
 {
   "name": "@chson/cli",
   "version": "1.0.0",
-  "description": "CLI for validating, rendering, and distributing ChSON cheatsheet files",
+  "description": "CLI for validating and rendering ChSON cheatsheet files",
   "license": "MIT",
   "author": "Carles Andres",
   "type": "module",

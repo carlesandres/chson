@@ -124,11 +124,9 @@ Goal: resolve high-impact schema questions without bloating the v1 core.
   Source: `FUTURE_IDEAS.md`.
 - Markdown flavor / renderer strategy for `details` ([#72](https://github.com/carlesandres/chson/issues/72), [#75](https://github.com/carlesandres/chson/issues/75)) — format promise vs implementation, library weight.
 
-### Phase 4 — Registry Distribution
+### Phase 4 — Registry Distribution (dropped)
 
-Goal: predictable, versionable registries for maintainers and consumers.
-
-Source: `research/registry-improvements-plan.md`, `research/registry-distribution-notes.md`.
+Dropped in CHS-136: ChSON no longer distributes collections through shadcn registry tooling. The `@chson/registry` collection and its website pages stay.
 
 ### Phase 5 — Consumption Experience
 
@@ -170,7 +168,7 @@ Source: `research/cognitive-foundations.md`, issue #50.
 
 ## Parking Lot
 
-Ideas captured elsewhere but not scheduled: private registries, safety annotations,
+Ideas captured elsewhere but not scheduled: safety annotations,
 prompt/model provenance, Fumadocs embedding module, advanced export formats.
 
 ## Completed Foundations

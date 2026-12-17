@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@chson/cli)](https://www.npmjs.com/package/@chson/cli)
 [![license](https://img.shields.io/npm/l/@chson/cli)](https://github.com/carlesandres/chson/blob/main/LICENSE)
 
-CLI for validating, rendering, and distributing
+CLI for validating and rendering
 [ChSON](https://chson.dev) cheatsheet files.
 
 ## Install
@@ -56,26 +56,6 @@ chson render markdown cheatsheets/ --out build/markdown/
 | Flag | Description |
 |------|-------------|
 | `--out <dir>` | Write rendered Markdown files to a directory |
-
-### `chson registry init`
-
-Generate a [shadcn](https://ui.shadcn.com/)-compatible registry source tree
-from ChSON files.
-
-```bash
-chson registry init cheatsheets/ --out registry/
-```
-
-**Options:**
-
-| Flag | Description |
-|------|-------------|
-| `--out <dir>` | Output directory for the registry tree |
-| `--target-base <dir>` | Base directory for component targets |
-| `--namespace <name>` | Registry namespace |
-| `--homepage <url>` | Homepage URL for registry metadata |
-| `--packs <mode>` | Pack generation mode: `none` (default), `by-directory` |
-| `--fail-on-collision` | Exit with error if slugs collide |
 
 ## Project Usage
 
