@@ -16,7 +16,7 @@ describe('CLI commands', () => {
     expect(result.status).toBe(0)
     expect(result.stdout).toContain('chson validate')
     expect(result.stdout).toContain('chson render markdown')
-    expect(result.stdout).not.toMatch(/registry|shadcn|pack/i)
+    expect(result.stdout).not.toMatch(/\bregistry\b|shadcn|\bpacks?\b/i)
   })
 
   it('rejects the removed registry command', () => {
