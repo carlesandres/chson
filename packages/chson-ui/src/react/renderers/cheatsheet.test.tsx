@@ -149,4 +149,55 @@ describe('Cheatsheet', () => {
     expect(screen.queryByRole('columnheader', { name: 'More' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /More/i })).not.toBeInTheDocument()
   })
+
+  describe('intro', () => {
+    const withIntro = (intro?: string): ChSONDocument => ({
+      title: 'Git',
+      publicationDate: '2026-01-01' as ChSONDocument['publicationDate'],
+      description: 'Core git commands',
+      ...(intro === undefined ? {} : { intro }),
+      sections: [{ title: 'Basics', entries: [{ anchor: 'git status', content: 'Show status' }] }],
+    })
+
+    it('renders inline Markdown above the section cards', () => {
+      const { container } = render(
+        <Cheatsheet data={withIntro('Read the `git` *manual* for **more**.')} />,
+      )
+      const intro = container.querySelector('p')
+      expect(intro).toHaveTextContent('Read the git manual for more.')
+      expect(intro?.querySelector('code')).toHaveTextContent('git')
+      expect(intro?.querySelector('em')).toHaveTextContent('manual')
+      // Streamdown renders strong as a semibold span.
+      expect(intro?.querySelector('[data-streamdown="strong"]')).toHaveTextContent('more')
+      const firstCard = screen.getByText('Basics')
+      expect(intro!.compareDocumentPosition(firstCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('renders nested marks inside a link', () => {
+      render(<Cheatsheet data={withIntro('See [**the** `git` *docs*](https://git-scm.com/docs).')} />)
+      const link = screen.getByRole('link', { name: 'the git docs' })
+      expect(link).toHaveAttribute('href', 'https://git-scm.com/docs')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(link.querySelector('[data-streamdown="strong"]')).toHaveTextContent('the')
+      expect(link.querySelector('code')).toHaveTextContent('git')
+      expect(link.querySelector('em')).toHaveTextContent('docs')
+    })
+
+    it('sends links through safeExternalUrl', () => {
+      render(<Cheatsheet data={withIntro('Bad [script](javascript:alert(1)) and [relative](./x).')} />)
+      expect(screen.queryByRole('link')).not.toBeInTheDocument()
+      expect(screen.getByText(/Bad/)).toHaveTextContent(/^Bad script.* and relative\.$/)
+    })
+
+    it('renders nothing extra without an intro', () => {
+      const { container: without } = render(<Cheatsheet data={withIntro()} />)
+      const html = without.innerHTML
+      cleanup()
+      const { container: empty } = render(<Cheatsheet data={withIntro('')} />)
+      expect(empty.innerHTML).toBe(html)
+      // The first child of the renderer is the first section card, with no intro wrapper before it.
+      expect(empty.firstElementChild?.firstElementChild).toHaveTextContent(/^Basics/)
+      expect(empty.querySelector('[data-streamdown]')).toBeNull()
+    })
+  })
 })

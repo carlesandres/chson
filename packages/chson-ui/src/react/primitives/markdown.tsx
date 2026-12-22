@@ -8,13 +8,15 @@ import { cn } from '../utils/cn'
 export interface MarkdownProps {
   content: string
   className?: string
+  /** When set, any other element is unwrapped to its children (images and breaks vanish). */
+  allowedElements?: readonly string[]
 }
 
 /**
  * Renders entry.details (and similar fields) as GitHub-Flavored Markdown via Streamdown.
  * Link targets are restricted via safeExternalUrl.
  */
-export function Markdown({ content, className }: MarkdownProps) {
+export function Markdown({ content, className, allowedElements }: MarkdownProps) {
   if (!content) return null
 
   return (
@@ -29,6 +31,8 @@ export function Markdown({ content, className }: MarkdownProps) {
         className,
       )}
       controls={false}
+      allowedElements={allowedElements}
+      unwrapDisallowed={allowedElements !== undefined}
       urlTransform={(url) => safeExternalUrl(url) ?? ''}
       components={{
         a: ({ href, children }) => {
