@@ -13,7 +13,7 @@ const NODE_NAMES = {
   blockquote: "a blockquote",
   break: "a hard line break",
   code: "a code block",
-  definition: "a link definition",
+  definition: "a reference link definition ([name]: url)",
   delete: "strikethrough",
   footnoteDefinition: "a footnote",
   footnoteReference: "a footnote",
@@ -21,10 +21,10 @@ const NODE_NAMES = {
   html: "HTML",
   image: "an image",
   imageReference: "an image",
-  linkReference: "a reference link",
+  linkReference: "a reference link ([text][name])",
   list: "a list",
   table: "a table",
-  thematicBreak: "a thematic break",
+  thematicBreak: "a horizontal rule (---)",
 };
 
 /**
@@ -77,7 +77,7 @@ export function checkIntro(intro) {
       return;
     }
     if (node.type === "link" && !isAllowedLink(node.url)) {
-      report(`link must use http, https or mailto: ${node.url}`);
+      report(`link must use http, https or mailto, found "${node.url}"`);
     }
     for (const child of node.children ?? []) walkInline(child);
   };

@@ -39,7 +39,7 @@
     "intro": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional introduction shown before the first section. One single paragraph of inline Markdown (GitHub-Flavored Markdown): only text, inline code, strong, emphasis and links, and links must use http, https or mailto. No headings, lists, blockquotes, images, HTML, hard line breaks, strikethrough, footnotes or second paragraph. At most 300 visible characters, counted as graphemes of the rendered text with whitespace collapsed and trimmed; link addresses and Markdown symbols do not count. JSON Schema alone cannot check the Markdown or count visible characters, so `chson validate` enforces these rules."
+      "description": "Optional introduction shown before the first section. One single paragraph of inline Markdown (GitHub-Flavored Markdown): only text, inline code, strong, emphasis and links, and links must use http, https or mailto. No headings, lists, blockquotes, code blocks, images, HTML, hard line breaks, horizontal rules, reference links, strikethrough, footnotes or second paragraph. At most 300 visible characters, counted as graphemes of the rendered text with whitespace collapsed and trimmed; link addresses and Markdown symbols do not count. JSON Schema alone cannot check the Markdown or count visible characters, so `chson validate` enforces these rules."
     },
     "author": {
       "type": "string",

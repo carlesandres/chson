@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import schema from '@chson/schema' with { type: 'json' }
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { INTRO_MAX_VISIBLE_CHARACTERS, checkIntro, countVisibleCharacters, parseIntro } from '../intro.js'
@@ -47,7 +48,7 @@ function renderIntro(intro) {
   return { filePath, ...runCli(['render', 'markdown', filePath]) }
 }
 
-/** Strips unist positions so trees parsed from different sources compare equal. */
+/** Drops the line and column each parsed node records, so trees parsed from different strings compare equal. */
 function withoutPositions(node) {
   const { position: _position, ...rest } = node
   if (rest.children) rest.children = rest.children.map(withoutPositions)
@@ -78,11 +79,13 @@ describe('intro: chson validate', () => {
     ['hard break (backslash)', 'One\\\ntwo', 'must not contain a hard line break'],
     ['strikethrough', 'Not ~~this~~', 'must not contain strikethrough'],
     ['footnote', 'Text[^1]\n\n[^1]: Note', 'must not contain a footnote'],
-    ['relative link', 'See [docs](./docs.md)', 'link must use http, https or mailto: ./docs.md'],
+    ['horizontal rule', 'One\n\n---', 'must not contain a horizontal rule (---)'],
+    ['reference link', 'See [docs][d]\n\n[d]: https://example.com', 'must not contain a reference link ([text][name])'],
+    ['relative link', 'See [docs](./docs.md)', 'link must use http, https or mailto, found "./docs.md"'],
     [
       'javascript link',
       'See [docs](javascript:alert(1))',
-      'link must use http, https or mailto: javascript:alert(1)',
+      'link must use http, https or mailto, found "javascript:alert(1)"',
     ],
     ['blank', '   ', 'must not be blank'],
   ])('rejects %s', (_name, intro, message) => {
@@ -105,14 +108,20 @@ describe('intro: chson validate', () => {
     const result = validateIntro('a'.repeat(INTRO_MAX_VISIBLE_CHARACTERS + 1))
     expect(result.status).toBe(1)
     expect(result.stderr).toContain(
-      fail(`must have at most 300 visible characters, found 301`),
+      fail(
+        `must have at most ${INTRO_MAX_VISIBLE_CHARACTERS} visible characters, found ${INTRO_MAX_VISIBLE_CHARACTERS + 1}`,
+      ),
     )
   })
 
-  it('accepts exactly 300 visible characters with a long link address and Markdown symbols', () => {
+  it('accepts exactly the limit with a long link address and Markdown symbols', () => {
     const longUrl = `https://example.com/${'x'.repeat(500)}`
-    const intro = `**${'a'.repeat(100)}** [${'b'.repeat(100)}](${longUrl}) \`${'c'.repeat(98)}\``
-    expect(intro.length).toBeGreaterThan(800)
+    // Three runs of text, plus the two spaces between them, add up to the limit.
+    const third = Math.floor((INTRO_MAX_VISIBLE_CHARACTERS - 2) / 3)
+    const last = INTRO_MAX_VISIBLE_CHARACTERS - 2 - 2 * third
+    const intro = `**${'a'.repeat(third)}** [${'b'.repeat(third)}](${longUrl}) \`${'c'.repeat(last)}\``
+    expect(countVisibleCharacters(parseIntro(intro))).toBe(INTRO_MAX_VISIBLE_CHARACTERS)
+    expect(intro.length).toBeGreaterThan(INTRO_MAX_VISIBLE_CHARACTERS + 500)
     const result = validateIntro(intro)
     expect(result.stderr).toBe('')
     expect(result.status).toBe(0)
@@ -123,9 +132,11 @@ describe('intro: chson validate', () => {
     expect(countVisibleCharacters(parseIntro('  a \n  b  '))).toBe(3)
   })
 
-  it('keeps the limit in one constant', () => {
-    expect(INTRO_MAX_VISIBLE_CHARACTERS).toBe(300)
+  it('states the same limit in the schema description as in the constant', () => {
     expect(checkIntro('a'.repeat(INTRO_MAX_VISIBLE_CHARACTERS))).toEqual([])
+    expect(schema.properties.intro.description).toContain(
+      `At most ${INTRO_MAX_VISIBLE_CHARACTERS} visible characters`,
+    )
   })
 
   it('leaves documents without an intro alone', () => {
@@ -180,8 +191,12 @@ describe('intro: chson render markdown', () => {
 
   it.each([
     ['a heading', '# Git', 'must not contain a heading'],
-    ['301 visible characters', 'a'.repeat(301), 'must have at most 300 visible characters, found 301'],
-    ['a javascript link', '[x](javascript:alert(1))', 'link must use http, https or mailto: javascript:alert(1)'],
+    [
+      'one character over the limit',
+      'a'.repeat(INTRO_MAX_VISIBLE_CHARACTERS + 1),
+      `must have at most ${INTRO_MAX_VISIBLE_CHARACTERS} visible characters, found ${INTRO_MAX_VISIBLE_CHARACTERS + 1}`,
+    ],
+    ['a javascript link', '[x](javascript:alert(1))', 'link must use http, https or mailto, found "javascript:alert(1)"'],
   ])('fails on %s with the validate error and writes nothing', (_name, intro, message) => {
     const result = renderIntro(intro)
     expect(result.status).toBe(1)

@@ -280,7 +280,8 @@ describe('ChSON Schema', () => {
     it('states the rule and that chson validate enforces it', () => {
       const description = schema.properties.intro.description
       expect(description).toMatch(/one single paragraph of inline Markdown/i)
-      expect(description).toContain('300 visible characters')
+      // The CLI tests check that the number matches INTRO_MAX_VISIBLE_CHARACTERS.
+      expect(description).toMatch(/At most \d+ visible characters/)
       expect(description).toContain('http, https or mailto')
       expect(description).toMatch(/JSON Schema alone cannot .*count visible characters/)
       expect(description).toContain('`chson validate` enforces')
