@@ -10,6 +10,8 @@ import addFormats from "ajv-formats";
 // Import schema from workspace package
 import schema from "@chson/schema" with { type: "json" };
 
+import { checkIntro } from "./intro.js";
+
 function usage() {
   return [
     "ChSON CLI",
@@ -144,6 +146,11 @@ function renderMarkdownTable(chson) {
       `*Retrieval direction: ${escapeMarkdown(chson.retrievalDirection)}*`,
     );
   }
+  if (chson.intro !== undefined) {
+    // Checked by checkIntro before rendering: one paragraph of inline Markdown.
+    lines.push("");
+    lines.push(chson.intro.trim());
+  }
 
   const anchorLabel = chson.anchorLabel ?? "Anchor";
   const contentLabel = chson.contentLabel ?? "Content";
@@ -226,6 +233,27 @@ function renderMarkdownTable(chson) {
   return lines.join("\n");
 }
 
+/**
+ * Checks the intro, which JSON Schema alone cannot do.
+ * @returns {{ instancePath: string, message: string }[]}
+ */
+function introErrors(data) {
+  if (data === null || typeof data !== "object" || !("intro" in data)) {
+    return [];
+  }
+  return checkIntro(data.intro).map((message) => ({
+    instancePath: "/intro",
+    message,
+  }));
+}
+
+function reportErrors(filePath, errors) {
+  console.error(`✗ ${filePath}`);
+  for (const err of errors) {
+    console.error(`  - ${err.instancePath || "/"}: ${err.message}`);
+  }
+}
+
 function validateFiles(filePaths) {
   const ajv = new Ajv({ allErrors: true, strict: false });
   addFormats(ajv);
@@ -234,14 +262,15 @@ function validateFiles(filePaths) {
   let ok = true;
   for (const filePath of filePaths) {
     const data = parseJsonFile(filePath);
-    const valid = validate(data);
+    const errors = validate(data) ? [] : [...(validate.errors ?? [])];
+    // Schema errors on the intro (wrong type, empty) make the Markdown check moot.
+    if (!errors.some((err) => err.instancePath === "/intro")) {
+      errors.push(...introErrors(data));
+    }
 
-    if (!valid) {
+    if (errors.length > 0) {
       ok = false;
-      console.error(`✗ ${filePath}`);
-      for (const err of validate.errors ?? []) {
-        console.error(`  - ${err.instancePath || "/"}: ${err.message}`);
-      }
+      reportErrors(filePath, errors);
     } else {
       console.log(`✓ ${filePath}`);
     }
@@ -338,8 +367,20 @@ function main(argv) {
       }
     }
 
-    for (const { filePath, baseDir } of renderTargets) {
-      const chson = parseJsonFile(filePath);
+    // Check every intro before writing anything, so a bad one never reaches the output.
+    let ok = true;
+    const documents = renderTargets.map((target) => {
+      const chson = parseJsonFile(target.filePath);
+      const errors = introErrors(chson);
+      if (errors.length > 0) {
+        ok = false;
+        reportErrors(target.filePath, errors);
+      }
+      return { ...target, chson };
+    });
+    if (!ok) return 1;
+
+    for (const { filePath, baseDir, chson } of documents) {
       const markdown = renderMarkdownTable(chson);
       writeRenderedMarkdown(outputDir, filePath, markdown, baseDir);
     }
