@@ -19,7 +19,16 @@ npm install
 node packages/chson-cli/src/chson.js validate path/to/file.chson.json
 ```
 
-Validates against the ChSON schema.
+Validates against the ChSON schema, then checks what the schema cannot: an `intro` must be one paragraph of inline Markdown with at most 300 visible characters (see [`intro`](/docs/schema-reference#intro)). Problems are listed under the file, one per line:
+
+```text
+✗ path/to/file.chson.json
+  - /intro: must not contain a heading
+  - /intro: link must use http, https or mailto: javascript:alert(1)
+  - /intro: must have at most 300 visible characters, found 301
+```
+
+The command exits with code 1 when any file fails.
 
 ### Validate All Cheatsheets
 
@@ -36,6 +45,8 @@ node packages/chson-cli/src/chson.js render markdown path/to/file.chson.json
 ```
 
 Outputs a 2-column Markdown table using the cheatsheet's column labels (`anchorLabel` and `contentLabel`).
+
+An `intro` is written as Markdown, not escaped, as its own paragraph just before the first section. `render` runs the same `intro` check as `validate` first: if any file fails, it prints the same errors, writes nothing and exits with code 1.
 
 ### Example Output
 
