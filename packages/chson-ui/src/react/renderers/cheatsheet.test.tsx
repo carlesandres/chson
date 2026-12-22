@@ -198,6 +198,9 @@ describe('Cheatsheet', () => {
       // The first child of the renderer is the first section card, with no intro wrapper before it.
       expect(empty.firstElementChild?.firstElementChild).toHaveTextContent(/^Basics/)
       expect(empty.querySelector('[data-streamdown]')).toBeNull()
+      cleanup()
+      const { container: blank } = render(<Cheatsheet data={withIntro('  \n ')} />)
+      expect(blank.innerHTML).toBe(html)
     })
   })
 })

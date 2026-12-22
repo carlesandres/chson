@@ -34,7 +34,7 @@ export function Cheatsheet({ data, className }: CheatsheetProps) {
 
   return (
     <div className={cn('mt-6 grid grid-cols-1 gap-5', className)}>
-      {data.intro ? (
+      {data.intro?.trim() ? (
         <Markdown
           content={data.intro}
           allowedElements={INTRO_ELEMENTS}
