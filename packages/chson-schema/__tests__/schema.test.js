@@ -262,6 +262,47 @@ describe('ChSON Schema', () => {
     })
   })
 
+  describe('Intro', () => {
+    const withIntro = (intro) => ({
+      title: 'Test',
+      publicationDate: '2024-01-01',
+      description: 'Test',
+      intro,
+      sections: [{ title: 'S', entries: [{ anchor: 'a', content: 'b' }] }]
+    })
+
+    it('is an optional, non-empty string', () => {
+      expect(schema.required).not.toContain('intro')
+      expect(schema.properties.intro.type).toBe('string')
+      expect(schema.properties.intro.minLength).toBe(1)
+    })
+
+    it('states the rule and that chson validate enforces it', () => {
+      const description = schema.properties.intro.description
+      expect(description).toMatch(/one single paragraph of inline Markdown/i)
+      // The CLI tests check that the number matches INTRO_MAX_VISIBLE_CHARACTERS.
+      expect(description).toMatch(/At most \d+ visible characters/)
+      expect(description).toContain('http, https or mailto')
+      expect(description).toMatch(/JSON Schema alone cannot .*count visible characters/)
+      expect(description).toContain('`chson validate` enforces')
+    })
+
+    it('leaves the Markdown and length checks to chson validate', () => {
+      expect(schema.properties.intro.maxLength).toBeUndefined()
+      expect(validate(withIntro('Use **bold** and [links](https://example.com).'))).toBe(true)
+    })
+
+    it('rejects an empty or non-string intro', () => {
+      expect(validate(withIntro(''))).toBe(false)
+      expect(validate(withIntro(42))).toBe(false)
+    })
+
+    it('keeps description required, plain and at most 150 characters', () => {
+      expect(schema.required).toContain('description')
+      expect(schema.properties.description.maxLength).toBe(150)
+    })
+  })
+
   describe('Real cheatsheets validation (integration)', () => {
     const cheatsheetFiles = fs.existsSync(registryDir)
       ? collectChsonFiles(registryDir)

@@ -7,10 +7,14 @@ import { getLabels } from '../../core/document'
 import { getEntries, getSections } from '../../core/normalize'
 import { hasEntryMore } from '../../core/entry-more'
 import { EntryMorePopover } from '../primitives/entry-more-popover'
+import { Markdown } from '../primitives/markdown'
 import { cn } from '../utils/cn'
 import { Card, CardContent, CardHeader, CardTitle } from '../../shadcn/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../shadcn/table'
 import { Cell } from './_cell'
+
+/** The HTML an intro may produce: one paragraph of text, inline code, strong, emphasis and links. */
+const INTRO_ELEMENTS = ['p', 'code', 'strong', 'em', 'a'] as const
 
 export interface CheatsheetProps {
   data: ChSONDocument
@@ -18,7 +22,7 @@ export interface CheatsheetProps {
 }
 
 /**
- * Cheatsheet renderer: section cards with anchor | content | optional More (popover).
+ * Cheatsheet renderer: optional intro, then section cards with anchor | content | optional More (popover).
  * The More column is omitted per section when no entry has details or a safe url.
  */
 export function Cheatsheet({ data, className }: CheatsheetProps) {
@@ -29,7 +33,14 @@ export function Cheatsheet({ data, className }: CheatsheetProps) {
   if (sections.length === 0) return <p className={className}>No sections found.</p>
 
   return (
-    <div className={cn('mt-6 grid gap-5', className)}>
+    <div className={cn('mt-6 grid grid-cols-1 gap-5', className)}>
+      {data.intro?.trim() ? (
+        <Markdown
+          content={data.intro}
+          allowedElements={INTRO_ELEMENTS}
+          className="max-w-prose text-base [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2"
+        />
+      ) : null}
       {sections.map((section, sectionIdx) => {
         const entries = getEntries(section)
         const showMoreColumn = entries.some((entry) => hasEntryMore(entry.details, entry.url))
