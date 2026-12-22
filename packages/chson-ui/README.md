@@ -26,7 +26,7 @@ export function Page({ data }: { data: ChSONDocument }) {
 
 ## Layout
 
-`Cheatsheet` renders each section as a table: anchor | content | an optional **More** popover for `details` and `url`.
+`Cheatsheet` renders the optional `intro` as one paragraph of Markdown, then each section as a table: anchor | content | an optional **More** popover for `details` and `url`.
 
 ## Exports
 

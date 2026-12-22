@@ -42,7 +42,7 @@ The root object contains metadata about the cheatsheet and an array of sections.
 | -------------------- | ---------- | ---------------------------------------------------------------------------------- |
 | `$schema`            | `string`   | JSON Schema reference URL for validation.                                          |
 | `version`            | `string`   | Version of the software this document covers (e.g., `"3.2.1"`).                    |
-| `intro`              | `string`   | One paragraph of inline Markdown shown before the first section. See [`intro`](#intro). |
+| `intro`              | `string`   | One paragraph of inline Markdown shown before the first section (see below).       |
 | `author`             | `string`   | The author or maintainer of this document.                                         |
 | `license`            | `string`   | License identifier (e.g., `"MIT"`, `"CC-BY-4.0"`).                                 |
 | `homepage`           | `string`   | URL of the official website or documentation for the subject matter.               |
@@ -156,7 +156,7 @@ An optional introduction that renderers show before the first section. Unlike `d
 - Minimum length: 1 character
 - Required: No
 - One single paragraph that uses only text, inline code, strong, emphasis and links.
-- No headings, lists, blockquotes, code blocks, images, HTML, hard line breaks, strikethrough, footnotes or second paragraph.
+- No headings, lists, blockquotes, code blocks, images, HTML, hard line breaks, horizontal rules, reference links (`[text][name]` with a `[name]: url` line), strikethrough, footnotes or second paragraph.
 - Links must use `http`, `https` or `mailto`.
 - At most 300 visible characters. The count takes the rendered text, collapses whitespace, trims it and counts graphemes (what a reader sees as one character), so link addresses and Markdown symbols do not count.
 

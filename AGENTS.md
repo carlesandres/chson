@@ -219,6 +219,7 @@ Based on cognitive retrieval theory:
   "title": "...",
   "version": "...",
   "description": "...",
+  "intro": "...",
   "retrievalDirection": "mechanism-to-meaning",
   "anchorLabel": "Command",
   "contentLabel": "Description",
@@ -236,6 +237,7 @@ Based on cognitive retrieval theory:
 - **anchor** — What users scan for (command, shortcut, term)
 - **content** — What users need once they find the anchor
 - **retrievalDirection** — `"mechanism-to-meaning"` or `"intent-to-mechanism"`
+- **intro** — Optional single paragraph of inline Markdown shown before the first section (ADR 003)
 
 **Character limits** (enforced by schema):
 - `title`: 80 chars
@@ -245,3 +247,5 @@ Based on cognitive retrieval theory:
 - `section.title`: 100 chars
 - `anchorLabel`, `contentLabel`: 50 chars
 - `entry.details`: **UNBOUNDED** (supports progressive disclosure)
+
+The `intro` limit is counted in visible characters and enforced by `chson validate`, not by the schema, because JSON Schema cannot parse Markdown. The number lives in `INTRO_MAX_VISIBLE_CHARACTERS` in `packages/chson-cli/src/intro.js`.

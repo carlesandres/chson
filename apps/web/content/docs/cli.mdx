@@ -24,7 +24,7 @@ Validates against the ChSON schema, then checks what the schema cannot: an `intr
 ```text
 ✗ path/to/file.chson.json
   - /intro: must not contain a heading
-  - /intro: link must use http, https or mailto: javascript:alert(1)
+  - /intro: link must use http, https or mailto, found "javascript:alert(1)"
   - /intro: must have at most 300 visible characters, found 301
 ```
 
@@ -46,7 +46,7 @@ node packages/chson-cli/src/chson.js render markdown path/to/file.chson.json
 
 Outputs a 2-column Markdown table using the cheatsheet's column labels (`anchorLabel` and `contentLabel`).
 
-An `intro` is written as Markdown, not escaped, as its own paragraph just before the first section. `render` runs the same `intro` check as `validate` first: if any file fails, it prints the same errors, writes nothing and exits with code 1.
+An `intro` is written as Markdown, not escaped, as its own paragraph just before the first section. `render` runs the same `intro` check as `validate` first, but not the rest of the schema validation: if any intro fails, it prints its errors, writes nothing and exits with code 1. An empty `intro` is reported as `must not be blank` here, while `validate` reports the schema error for it.
 
 ### Example Output
 

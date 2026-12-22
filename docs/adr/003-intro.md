@@ -18,15 +18,15 @@ The website will apply the same rule to its Markdown cheatsheets, so the rule ha
 
 ### 2. The intro is one paragraph of inline Markdown
 
-It is parsed with `mdast-util-from-markdown` and the GitHub-Flavored Markdown extensions (`micromark-extension-gfm`, `mdast-util-gfm`). The result must be one paragraph whose descendants are only these mdast node types: `text`, `inlineCode`, `strong`, `emphasis` and `link`.
+It is parsed with `mdast-util-from-markdown` and the GitHub-Flavored Markdown extensions (`micromark-extension-gfm`, `mdast-util-gfm`). The parser turns Markdown into mdast, a syntax tree in which each piece of Markdown is a node with a type such as `paragraph` or `link`. The tree must hold one paragraph whose descendants are only these node types: `text`, `inlineCode`, `strong`, `emphasis` and `link`.
 
-Nothing else is allowed: no headings, lists, blockquotes, code blocks, images, HTML, hard line breaks, strikethrough, footnotes or second paragraph. Link addresses must use `http`, `https` or `mailto`.
+Nothing else is allowed: no headings, lists, blockquotes, code blocks, images, HTML, hard line breaks, horizontal rules, reference links (`[text][name]` with a `[name]: url` line), strikethrough, footnotes or second paragraph. Link addresses must use `http`, `https` or `mailto`.
 
 ### 3. The intro has at most 300 visible characters
 
-Visible characters are counted on the rendered text: take the text with `mdast-util-to-string`, collapse whitespace, trim, and count graphemes with `Intl.Segmenter`. Link addresses and Markdown symbols do not count.
+Visible characters are counted on the rendered text: take the text with `mdast-util-to-string`, collapse whitespace, trim, and count graphemes with `Intl.Segmenter`. A grapheme is what a reader sees as one character, even when it is made of several code points, such as an accented letter or a family emoji. Link addresses and Markdown symbols do not count.
 
-The limit is one constant, `INTRO_MAX_VISIBLE_CHARACTERS` in `packages/chson-cli/src/intro.js`. 300 is a first guess and may change before the freeze.
+The limit is one constant, `INTRO_MAX_VISIBLE_CHARACTERS` in `packages/chson-cli/src/intro.js`, and the check and the tests read it. The schema description and the website docs (`schema-reference.mdx`, `cli.mdx`) repeat the number for readers; a CLI test fails if the schema description disagrees with the constant, but the docs must be updated by hand. 300 is a first guess and may change before the freeze.
 
 ### 4. `chson validate` enforces the rule
 
@@ -40,6 +40,6 @@ JSON Schema alone cannot parse Markdown or count graphemes, so the schema declar
 
 - The CLI gains four direct dependencies, all already in the lockfile: `mdast-util-from-markdown`, `mdast-util-gfm`, `mdast-util-to-string` and `micromark-extension-gfm`.
 - A document that passes JSON Schema validation can still fail `chson validate` because of its intro. Editors that only know the schema will not flag intro problems.
-- `@chson/ui` renders the intro through Streamdown, which uses the same parser versions. It also unwraps any element outside the allowed set, so an unchecked intro degrades to text rather than rendering blocks.
+- `@chson/ui` renders the intro through Streamdown, the React Markdown component it already uses for entry `details`, which uses the same parser versions. It also unwraps any element outside the allowed set, so an unchecked intro degrades to text rather than rendering blocks.
 - No registry cheatsheet has an intro yet.
 - Changing the allowed node types or the 300 limit before the freeze is a schema change under ADR 002. After the freeze, neither can change.
