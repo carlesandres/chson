@@ -1,13 +1,18 @@
-import type { ChSONDocument } from '@chson/schema'
+import type { ChSONDocument, Section } from '@chson/schema'
+import { resolveColumnLabels } from '@chson/schema/column-labels'
 
-export function getLabels(data: ChSONDocument): {
+/**
+ * Column names for a section, or for the document when no section is given.
+ * Each name falls back on its own: section, then document, then 'Anchor' / 'Content'.
+ */
+export function getLabels(
+  data: ChSONDocument,
+  section?: Section,
+): {
   anchorLabel: string
   contentLabel: string
 } {
-  return {
-    anchorLabel: data.anchorLabel || 'Anchor',
-    contentLabel: data.contentLabel || 'Content',
-  }
+  return resolveColumnLabels(data, section)
 }
 
 export function getRetrievalDirection(
