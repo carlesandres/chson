@@ -45,7 +45,7 @@ This validates all cheatsheets in `packages/chson-registry/cheatsheets/`.
 node packages/chson-cli/src/chson.js render markdown path/to/file.chson.json
 ```
 
-Outputs a 2-column Markdown table using the cheatsheet's column labels (`anchorLabel` and `contentLabel`).
+Outputs a 2-column Markdown table per section using the cheatsheet's column labels (`anchorLabel` and `contentLabel`). A section that sets its own `anchorLabel` or `contentLabel` uses it in its own table header; each label falls back on its own to the document's, then to `Anchor` or `Content`.
 
 The header lists `Version:`, `Published:` and, when the document has one, `Updated:`. An `intro` is written as Markdown, not escaped, as its own paragraph just before the first section. `render` runs the same `intro` and `updated` checks as `validate` first, but not the rest of the schema validation: if any check fails, it prints its errors, writes nothing and exits with code 1. An empty `intro` is reported as `must not be blank` here, while `validate` reports the schema error for it.
 

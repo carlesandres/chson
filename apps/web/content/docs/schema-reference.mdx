@@ -313,7 +313,7 @@ Keywords for categorization and discovery.
 }
 ```
 
-Custom display name for the anchor column. Use domain-appropriate terminology.
+Custom display name for the anchor column. Use domain-appropriate terminology. A section can override it with its own [`anchorLabel`](#column-labels-for-one-section).
 
 **Constraints:**
 
@@ -340,7 +340,7 @@ Custom display name for the anchor column. Use domain-appropriate terminology.
 }
 ```
 
-Custom display name for the content column.
+Custom display name for the content column. A section can override it with its own [`contentLabel`](#column-labels-for-one-section).
 
 **Constraints:**
 
@@ -397,11 +397,41 @@ Sections group related entries together, forming cognitive "chunks."
 
 ### Fields
 
-| Field         | Type     | Required | Description                                                                |
-| ------------- | -------- | -------- | -------------------------------------------------------------------------- |
-| `title`       | `string` | Yes      | The name of this section. Max 100 characters.                              |
-| `description` | `string` | No       | Optional explanation of what this section covers.                          |
-| `entries`     | `array`  | Yes      | The anchor-content pairs in this section. Must contain at least one entry. |
+| Field          | Type     | Required | Description                                                                              |
+| -------------- | -------- | -------- | ---------------------------------------------------------------------------------------- |
+| `title`        | `string` | Yes      | The name of this section. Max 100 characters.                                            |
+| `description`  | `string` | No       | Optional explanation of what this section covers.                                        |
+| `anchorLabel`  | `string` | No       | Anchor column name for this section only, overriding the document's. Max 50 characters.  |
+| `contentLabel` | `string` | No       | Content column name for this section only, overriding the document's. Max 50 characters. |
+| `entries`      | `array`  | Yes      | The anchor-content pairs in this section. Must contain at least one entry.               |
+
+### Column Labels for One Section
+
+```json
+{
+  "anchorLabel": "Command",
+  "contentLabel": "Description",
+  "sections": [
+    {
+      "title": "Configuration",
+      "anchorLabel": "Setting",
+      "entries": [...]
+    }
+  ]
+}
+```
+
+A section's `anchorLabel` and `contentLabel` override the document's names for that section only. Each name falls back on its own: the section's, then the document's, then the default (`"Anchor"` or `"Content"`). The section above shows **Setting | Description**. Leave a section's label out when it is the same as the document's.
+
+**Constraints:**
+
+- Type: `string`
+- Maximum length: 50 characters, the same as the document fields
+- Required: No
+
+### No Hidden or Collapsed Content
+
+ChSON has no field for content that is hidden or collapsed by default. Documents ship fully shown, and hiding or collapsing sections is left to the reader app. `details` is not hidden content: it is extra explanation that renderers keep off the main scan path.
 
 ---
 
@@ -550,6 +580,16 @@ Reference link to external documentation or resources.
         {
           "anchor": "git commit -m \"<msg>\"",
           "content": "Create a commit with the specified message"
+        }
+      ]
+    },
+    {
+      "title": "Configuration",
+      "anchorLabel": "Setting",
+      "entries": [
+        {
+          "anchor": "user.name",
+          "content": "Name recorded in your commits"
         }
       ]
     }

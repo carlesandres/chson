@@ -13,7 +13,7 @@ A ChSON file is a single JSON document with:
 
 - Top-level metadata (`title`, optional `version`, `publicationDate`, optional `updated`, `description`)
 - Optional `retrievalDirection` ("mechanism-to-meaning" or "intent-to-mechanism")
-- Optional `anchorLabel` and `contentLabel` for custom column headers
+- Optional `anchorLabel` and `contentLabel` for custom column headers, which a section may override for itself
 - Optional `metadata` for custom fields
 - A `sections[]` array, each containing `entries[]` (the individual cheats)
 - Each entry has an `anchor` (what users scan for), `content` (what they need),
@@ -21,7 +21,7 @@ A ChSON file is a single JSON document with:
 
 Files use the extension `.chson.json`.
 
-**Character limits**: ChSON enforces cognitive-science-based `maxLength` constraints on key text fields (title: 80, description: 150, anchor: 100, content: 150, section.title: 100, anchorLabel/contentLabel: 50) to reduce cognitive load. The `entry.details` field is **unbounded** to support progressive disclosure. See `packages/chson-schema/README.md` for details.
+**Character limits**: ChSON enforces cognitive-science-based `maxLength` constraints on key text fields (title: 80, description: 150, anchor: 100, content: 150, section.title: 100, anchorLabel/contentLabel: 50, also in a section) to reduce cognitive load. The `entry.details` field is **unbounded** to support progressive disclosure. See `packages/chson-schema/README.md` for details.
 
 ## Schema
 
