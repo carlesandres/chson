@@ -38,7 +38,8 @@ Each entry in `index.cheatsheets` contains:
 | `title` | Human-readable title |
 | `description` | Brief summary (max 150 chars) |
 | `version` | Subject matter version (e.g. `"2.x"`) or `null` |
-| `publicationDate` | ISO date string |
+| `publicationDate` | ISO date string: when the cheatsheet was first published |
+| `updated` | ISO date string: when its content last changed, or `null` |
 | `retrievalDirection` | `"mechanism-to-meaning"` or `"intent-to-mechanism"`, or `null` |
 | `tags` | Array of keyword strings |
 

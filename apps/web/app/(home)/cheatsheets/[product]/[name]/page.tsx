@@ -100,6 +100,14 @@ export default async function CheatsheetPage({ params }: { params: Params }) {
                 </strong>
               </span>
             )}
+            {data.updated && (
+              <span>
+                Updated:{' '}
+                <strong className="font-semibold text-foreground">
+                  {data.updated}
+                </strong>
+              </span>
+            )}
             <Badge variant="outline" className="font-mono text-[length:var(--text-badge)]">
               {ref.product}/{ref.name}
             </Badge>
