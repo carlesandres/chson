@@ -26,7 +26,7 @@ npx @chson/cli --help
 
 ### `chson validate`
 
-Validate `.chson.json` files against the ChSON schema, then check what the schema cannot: an `intro` must be one paragraph of inline Markdown within a limit of visible characters (the rule is in ADR 003, `docs/adr/003-intro.md`). Accepts files or directories (scans recursively for `*.chson.json`).
+Validate `.chson.json` files against the ChSON schema, then check what the schema cannot: an `intro` must be one paragraph of inline Markdown within a limit of visible characters (the rule is in ADR 003, `docs/adr/003-intro.md`), and `updated` must not be earlier than `publicationDate` (ADR 004, `docs/adr/004-updated-date.md`). Accepts files or directories (scans recursively for `*.chson.json`).
 
 ```bash
 # Validate a single file
@@ -42,7 +42,7 @@ Exits with code 1 if any file fails validation.
 
 Render cheatsheets as Markdown tables. Outputs to stdout by default.
 
-An `intro` is written as Markdown just before the first section. Every intro is checked first, as `chson validate` does; if any fails, the command prints the errors, writes nothing and exits with code 1.
+The header shows `Published:` and, when set, `Updated:`. An `intro` is written as Markdown just before the first section. Every intro and `updated` date is checked first, as `chson validate` does; if any fails, the command prints the errors, writes nothing and exits with code 1.
 
 ```bash
 # Render to stdout

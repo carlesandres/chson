@@ -12,12 +12,12 @@ can iterate without losing context.
 - **JSON Schema dialect**: Draft 2020-12
 - **Document schema pointer**: ChSON documents include a `$schema` field pointing to the canonical schema URL.
 - **Core structure** — based on cognitive retrieval theory (see `research/cognitive-foundations.md`):
-  - Top-level: `title`, optional `version`, `publicationDate`, `description`, `retrievalDirection`, `metadata`, `sections`
+  - Top-level: `title`, optional `version`, `publicationDate`, optional `updated`, `description`, `retrievalDirection`, `metadata`, `sections`
   - Section: `title`, optional `description`, `entries`
   - Entry: `anchor` (retrieval anchor), `content` (associated content), optional `details` (extended text), `url`
 - **Retrieval direction**: `"mechanism-to-meaning"` (scan by command/syntax) or `"intent-to-mechanism"` (scan by action/intent)
 - **Keep flexibility**: allow unknown fields (`additionalProperties: true`) everywhere.
-- **Dates**: `publicationDate` accepts either `date` or `date-time`.
+- **Dates**: `publicationDate` (first published) and optional `updated` (last meaningful change) accept either `date` or `date-time`; `updated` must not be earlier.
 - **Registry file extension**: use `.chson.json`.
 - **First renderer target**: 2-column Markdown tables (`Anchor` / `Content`).
 

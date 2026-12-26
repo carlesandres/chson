@@ -47,6 +47,7 @@ function buildIndex() {
       description: data.description,
       version: data.version ?? null,
       publicationDate: data.publicationDate,
+      updated: data.updated ?? null,
       retrievalDirection: data.retrievalDirection ?? null,
       tags: data.tags ?? [],
     });

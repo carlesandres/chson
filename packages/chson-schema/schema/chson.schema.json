@@ -28,7 +28,15 @@
         { "format": "date" },
         { "format": "date-time" }
       ],
-      "description": "When this document was published or last updated."
+      "description": "When this document was first published. Keep it when the content changes and set `updated` instead."
+    },
+    "updated": {
+      "type": "string",
+      "anyOf": [
+        { "format": "date" },
+        { "format": "date-time" }
+      ],
+      "description": "Optional. When the content last changed in a meaningful way. Leave it out if the content has not changed since publication. Must not be earlier than `publicationDate`: when both are date-times their instants are compared, otherwise only the written calendar dates, so the same day is always valid. JSON Schema cannot compare two fields, so `chson validate` checks this."
     },
     "description": {
       "type": "string",

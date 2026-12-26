@@ -11,7 +11,7 @@ personal knowledge bases.
 
 A ChSON file is a single JSON document with:
 
-- Top-level metadata (`title`, optional `version`, `publicationDate`, `description`)
+- Top-level metadata (`title`, optional `version`, `publicationDate`, optional `updated`, `description`)
 - Optional `retrievalDirection` ("mechanism-to-meaning" or "intent-to-mechanism")
 - Optional `anchorLabel` and `contentLabel` for custom column headers
 - Optional `metadata` for custom fields
