@@ -32,7 +32,7 @@ The root object contains metadata about the cheatsheet and an array of sections.
 | Field             | Type     | Description                                                                                                  |
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------ |
 | `title`           | `string` | The name of this cheatsheet. Must be non-empty.                                                              |
-| `publicationDate` | `string` | When this cheatsheet was published or last updated. Must be ISO 8601 format (`YYYY-MM-DD` or full datetime). |
+| `publicationDate` | `string` | When this cheatsheet was first published. Must be ISO 8601 format (`YYYY-MM-DD` or full datetime).            |
 | `description`     | `string` | A brief summary of what this cheatsheet covers. Must be non-empty.                                           |
 | `sections`        | `array`  | Logical groupings of related entries. Must contain at least one section.                                     |
 
@@ -42,6 +42,7 @@ The root object contains metadata about the cheatsheet and an array of sections.
 | -------------------- | ---------- | ---------------------------------------------------------------------------------- |
 | `$schema`            | `string`   | JSON Schema reference URL for validation.                                          |
 | `version`            | `string`   | Version of the software this document covers (e.g., `"3.2.1"`).                    |
+| `updated`            | `string`   | When the content last changed in a meaningful way (see below).                     |
 | `intro`              | `string`   | One paragraph of inline Markdown shown before the first section (see below).       |
 | `author`             | `string`   | The author or maintainer of this document.                                         |
 | `license`            | `string`   | License identifier (e.g., `"MIT"`, `"CC-BY-4.0"`).                                 |
@@ -105,19 +106,42 @@ The version of the software being documented. This helps users know if the cheat
 }
 ```
 
-When this cheatsheet was published or last updated. Accepts either date or datetime format.
+When this cheatsheet was first published. Accepts either date or datetime format. Keep it when the content changes and set [`updated`](#updated) instead.
 
 **Constraints:**
 
 - Type: `string`
-- Minimum length: 1 character
-- Maximum length: 80 characters
+- Format: `date` (`YYYY-MM-DD`) or `date-time` (with an offset such as `Z` or `+02:00`)
 - Required: Yes
 
 **Examples:**
 
 - `"2026-02-15"` - Date only
 - `"2026-02-15T10:30:00Z"` - Full datetime
+
+---
+
+### `updated`
+
+```json
+{
+  "publicationDate": "2026-02-15",
+  "updated": "2026-03-01"
+}
+```
+
+When the content last changed in a meaningful way, such as new entries or corrected commands. Leave it out if the content has not changed since publication.
+
+**Constraints:**
+
+- Type: `string`
+- Format: `date` (`YYYY-MM-DD`) or `date-time` (with an offset such as `Z` or `+02:00`), the same as `publicationDate`
+- Required: No
+- Must not be earlier than `publicationDate`. When both are date-times, the instants are compared, so offsets count: `2026-02-15T09:00:00Z` is later than `2026-02-15T10:00:00+02:00`. When at least one is a plain date, only the calendar dates as written are compared, so the same day is always valid.
+
+<Callout>
+JSON Schema cannot compare two fields, so an editor that only knows the schema will accept an `updated` that is earlier than `publicationDate`. Run `chson validate` to check the order (ADR 004).
+</Callout>
 
 ---
 

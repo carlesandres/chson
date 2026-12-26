@@ -19,13 +19,14 @@ npm install
 node packages/chson-cli/src/chson.js validate path/to/file.chson.json
 ```
 
-Validates against the ChSON schema, then checks what the schema cannot: an `intro` must be one paragraph of inline Markdown with at most 300 visible characters (see [`intro`](/docs/schema-reference#intro)). Problems are listed under the file, one per line:
+Validates against the ChSON schema, then checks what the schema cannot: an `intro` must be one paragraph of inline Markdown with at most 300 visible characters (see [`intro`](/docs/schema-reference#intro)), and `updated` must not be earlier than `publicationDate` (see [`updated`](/docs/schema-reference#updated)). The order is not checked when either date is already invalid. Problems are listed under the file, one per line:
 
 ```text
 ✗ path/to/file.chson.json
   - /intro: must not contain a heading
   - /intro: link must use http, https or mailto, found "javascript:alert(1)"
   - /intro: must have at most 300 visible characters, found 301
+  - /updated: must not be earlier than publicationDate "2026-02-15", found "2026-02-01"
 ```
 
 The command exits with code 1 when any file fails.
@@ -46,7 +47,7 @@ node packages/chson-cli/src/chson.js render markdown path/to/file.chson.json
 
 Outputs a 2-column Markdown table using the cheatsheet's column labels (`anchorLabel` and `contentLabel`).
 
-An `intro` is written as Markdown, not escaped, as its own paragraph just before the first section. `render` runs the same `intro` check as `validate` first, but not the rest of the schema validation: if any intro fails, it prints its errors, writes nothing and exits with code 1. An empty `intro` is reported as `must not be blank` here, while `validate` reports the schema error for it.
+The header lists `Version:`, `Published:` and, when the document has one, `Updated:`. An `intro` is written as Markdown, not escaped, as its own paragraph just before the first section. `render` runs the same `intro` and `updated` checks as `validate` first, but not the rest of the schema validation: if any check fails, it prints its errors, writes nothing and exits with code 1. An empty `intro` is reported as `must not be blank` here, while `validate` reports the schema error for it.
 
 ### Example Output
 
