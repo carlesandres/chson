@@ -303,6 +303,50 @@ describe('ChSON Schema', () => {
     })
   })
 
+  describe('Dates', () => {
+    const withDates = (dates) => ({
+      title: 'Test',
+      description: 'Test',
+      ...dates,
+      sections: [{ title: 'S', entries: [{ anchor: 'a', content: 'b' }] }]
+    })
+
+    it('keeps publicationDate required and means first publication', () => {
+      expect(schema.required).toContain('publicationDate')
+      expect(schema.properties.publicationDate.description).toMatch(/^When this document was first published\./)
+      expect(schema.properties.publicationDate.description).not.toMatch(/last updated/i)
+    })
+
+    it('makes updated optional with the same formats as publicationDate', () => {
+      expect(schema.required).not.toContain('updated')
+      expect(schema.properties.updated.type).toBe(schema.properties.publicationDate.type)
+      expect(schema.properties.updated.anyOf).toEqual(schema.properties.publicationDate.anyOf)
+    })
+
+    it('states the order rule and that chson validate checks it', () => {
+      const description = schema.properties.updated.description
+      expect(description).toContain('last changed in a meaningful way')
+      expect(description).toContain('Leave it out if the content has not changed since publication')
+      expect(description).toContain('Must not be earlier than `publicationDate`')
+      expect(description).toContain('JSON Schema cannot compare two fields, so `chson validate` checks this')
+    })
+
+    it('accepts updated as a date or a date-time with an offset', () => {
+      expect(validate(withDates({ publicationDate: '2024-01-01', updated: '2024-02-01' }))).toBe(true)
+      expect(validate(withDates({ publicationDate: '2024-01-01', updated: '2024-02-01T10:00:00+02:00' }))).toBe(true)
+    })
+
+    it('rejects an updated that is not a date or a date-time with an offset', () => {
+      for (const updated of ['', 'last week', '2024-02-30', '2024-02-01T10:00:00', 20240201]) {
+        expect(validate(withDates({ publicationDate: '2024-01-01', updated }))).toBe(false)
+      }
+    })
+
+    it('cannot see the order, which chson validate checks', () => {
+      expect(validate(withDates({ publicationDate: '2024-02-01', updated: '2024-01-01' }))).toBe(true)
+    })
+  })
+
   describe('Real cheatsheets validation (integration)', () => {
     const cheatsheetFiles = fs.existsSync(registryDir)
       ? collectChsonFiles(registryDir)
