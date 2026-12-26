@@ -10,6 +10,7 @@
   },
   "files": [
     "src/chson.js",
+    "src/dates.js",
     "src/intro.js",
     "LICENSE"
   ],

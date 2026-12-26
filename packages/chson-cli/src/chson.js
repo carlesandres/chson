@@ -10,7 +10,14 @@ import addFormats from "ajv-formats";
 // Import schema from workspace package
 import schema from "@chson/schema" with { type: "json" };
 
+import { checkUpdated } from "./dates.js";
 import { checkIntro } from "./intro.js";
+
+const ajv = new Ajv({ allErrors: true, strict: false });
+addFormats(ajv);
+const validateDocument = ajv.compile(schema);
+const isValidPublicationDate = ajv.compile(schema.properties.publicationDate);
+const isValidUpdated = ajv.compile(schema.properties.updated);
 
 function usage() {
   return [
@@ -136,6 +143,9 @@ function renderMarkdownTable(chson) {
   if (chson.publicationDate) {
     lines.push(`Published: ${escapeMarkdown(chson.publicationDate)}`);
   }
+  if (chson.updated) {
+    lines.push(`Updated: ${escapeMarkdown(chson.updated)}`);
+  }
   if (chson.description) {
     lines.push("");
     lines.push(escapeMarkdown(chson.description));
@@ -247,6 +257,39 @@ function introErrors(data) {
   }));
 }
 
+/**
+ * Checks that `updated` is not earlier than `publicationDate`, which JSON Schema alone cannot do.
+ * @returns {{ instancePath: string, message: string }[]}
+ */
+function updatedErrors(data) {
+  if (data === null || typeof data !== "object" || !("updated" in data)) {
+    return [];
+  }
+  // An invalid or missing date is a schema error; ordering it would only add noise.
+  if (!isValidPublicationDate(data.publicationDate) || !isValidUpdated(data.updated)) {
+    return [];
+  }
+  return checkUpdated(data.publicationDate, data.updated).map((message) => ({
+    instancePath: "/updated",
+    message,
+  }));
+}
+
+/**
+ * The checks JSON Schema alone cannot do, shared by validate and render.
+ * @param {{ instancePath: string }[]} schemaErrors errors already found, if the schema was checked
+ * @returns {{ instancePath: string, message: string }[]}
+ */
+function semanticErrors(data, schemaErrors = []) {
+  const errors = [];
+  // Schema errors on the intro (wrong type, empty) make the Markdown check moot.
+  if (!schemaErrors.some((err) => err.instancePath === "/intro")) {
+    errors.push(...introErrors(data));
+  }
+  errors.push(...updatedErrors(data));
+  return errors;
+}
+
 function reportErrors(filePath, errors) {
   console.error(`✗ ${filePath}`);
   for (const err of errors) {
@@ -255,18 +298,11 @@ function reportErrors(filePath, errors) {
 }
 
 function validateFiles(filePaths) {
-  const ajv = new Ajv({ allErrors: true, strict: false });
-  addFormats(ajv);
-  const validate = ajv.compile(schema);
-
   let ok = true;
   for (const filePath of filePaths) {
     const data = parseJsonFile(filePath);
-    const errors = validate(data) ? [] : [...(validate.errors ?? [])];
-    // Schema errors on the intro (wrong type, empty) make the Markdown check moot.
-    if (!errors.some((err) => err.instancePath === "/intro")) {
-      errors.push(...introErrors(data));
-    }
+    const errors = validateDocument(data) ? [] : [...(validateDocument.errors ?? [])];
+    errors.push(...semanticErrors(data, errors));
 
     if (errors.length > 0) {
       ok = false;
@@ -367,11 +403,12 @@ function main(argv) {
       }
     }
 
-    // Check every intro before writing anything, so a bad one never reaches the output.
+    // Run the checks the schema cannot do (intro, date order) before writing anything,
+    // so a bad document never reaches the output.
     let ok = true;
     const documents = renderTargets.map((target) => {
       const chson = parseJsonFile(target.filePath);
-      const errors = introErrors(chson);
+      const errors = semanticErrors(chson);
       if (errors.length > 0) {
         ok = false;
         reportErrors(target.filePath, errors);
