@@ -50,6 +50,16 @@ const doc: ChsonDocument = {
 };
 ```
 
+### Column names for a section
+
+A section may set its own `anchorLabel` and `contentLabel`. Each name falls back on its own: the section's, then the document's, then `"Anchor"` or `"Content"`. Renderers use one shared function for this rule:
+
+```javascript
+import { resolveColumnLabels } from "@chson/schema/column-labels";
+
+const { anchorLabel, contentLabel } = resolveColumnLabels(doc, doc.sections[0]);
+```
+
 ### IDE support in `.chson.json` files
 
 Add the `$schema` field to get autocompletion and validation in VS Code and
@@ -72,6 +82,7 @@ other editors:
 | Default | `@chson/schema` | The JSON Schema object (Draft 2020-12) |
 | Types | `@chson/schema/types` | TypeScript type definitions |
 | Schema file | `@chson/schema/chson.schema.json` | Direct schema file import |
+| Column labels | `@chson/schema/column-labels` | `resolveColumnLabels(document, section)`: the column names a section shows |
 
 ## Character Limits
 
@@ -87,6 +98,8 @@ science principles (Cowan 2001) and usage analysis:
 | `section.title` | 100 | Scannable headings |
 | `anchorLabel` | 50 | Short metadata labels |
 | `contentLabel` | 50 | Short metadata labels |
+| `section.anchorLabel` | 50 | Same as `anchorLabel` |
+| `section.contentLabel` | 50 | Same as `contentLabel` |
 
 `entry.details` has **no limit** — it supports progressive disclosure for
 extended explanations, warnings, and caveats. The field is always markdown
