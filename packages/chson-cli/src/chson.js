@@ -9,6 +9,7 @@ import addFormats from "ajv-formats";
 
 // Import schema from workspace package
 import schema from "@chson/schema" with { type: "json" };
+import { resolveColumnLabels } from "@chson/schema/column-labels";
 
 import { checkUpdated } from "./dates.js";
 import { checkIntro } from "./intro.js";
@@ -162,8 +163,6 @@ function renderMarkdownTable(chson) {
     lines.push(chson.intro.trim());
   }
 
-  const anchorLabel = chson.anchorLabel ?? "Anchor";
-  const contentLabel = chson.contentLabel ?? "Content";
   const retrievalDirection = chson.retrievalDirection ?? "mechanism-to-meaning";
 
   // Determine which column contains the mechanism (code) vs intent (text)
@@ -192,6 +191,8 @@ function renderMarkdownTable(chson) {
       lines.push(escapeMarkdown(section.description));
     }
 
+    // Each column name falls back on its own: section, then document, then default.
+    const { anchorLabel, contentLabel } = resolveColumnLabels(chson, section);
     lines.push("");
     lines.push(
       `| ${escapeMarkdown(anchorLabel)} | ${escapeMarkdown(contentLabel)} |`,

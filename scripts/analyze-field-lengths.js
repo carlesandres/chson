@@ -23,6 +23,8 @@ const PROPOSED_LIMITS = {
   "section.title": 100,
   anchorLabel: 50,
   contentLabel: 50,
+  "section.anchorLabel": 50,
+  "section.contentLabel": 50,
 };
 
 function collectChsonFiles(dir) {
@@ -57,6 +59,8 @@ function analyzeFile(filePath) {
     anchorLabel: chson.anchorLabel ? chson.anchorLabel.length : 0,
     contentLabel: chson.contentLabel ? chson.contentLabel.length : 0,
     "section.title": [],
+    "section.anchorLabel": [],
+    "section.contentLabel": [],
     "entry.anchor": [],
     "entry.content": [],
     "entry.details": [],
@@ -66,6 +70,12 @@ function analyzeFile(filePath) {
     for (const section of chson.sections) {
       if (section.title) {
         measurements["section.title"].push(section.title.length);
+      }
+      if (section.anchorLabel) {
+        measurements["section.anchorLabel"].push(section.anchorLabel.length);
+      }
+      if (section.contentLabel) {
+        measurements["section.contentLabel"].push(section.contentLabel.length);
       }
       
       if (Array.isArray(section.entries)) {
@@ -112,6 +122,8 @@ function main() {
     anchorLabel: { max: 0, file: "", values: [] },
     contentLabel: { max: 0, file: "", values: [] },
     "section.title": { max: 0, file: "", values: [] },
+    "section.anchorLabel": { max: 0, file: "", values: [] },
+    "section.contentLabel": { max: 0, file: "", values: [] },
     "entry.anchor": { max: 0, file: "", values: [] },
     "entry.content": { max: 0, file: "", values: [] },
     "entry.details": { max: 0, file: "", values: [] },
@@ -133,7 +145,7 @@ function main() {
       }
       
       // Process array fields
-      for (const field of ["section.title", "entry.anchor", "entry.content", "entry.details"]) {
+      for (const field of ["section.title", "section.anchorLabel", "section.contentLabel", "entry.anchor", "entry.content", "entry.details"]) {
         for (const value of measurements[field]) {
           aggregate[field].values.push(value);
           if (value > aggregate[field].max) {

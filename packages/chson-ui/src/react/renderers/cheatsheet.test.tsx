@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { ChSONDocument } from '@chson/schema'
+import type { ChSONDocument, Section } from '@chson/schema'
 
 import { Cheatsheet } from './cheatsheet'
 
@@ -124,6 +124,72 @@ describe('Cheatsheet', () => {
     expect(screen.getAllByRole('columnheader', { name: 'More' })).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'More about git status' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /More about git log/i })).not.toBeInTheDocument()
+  })
+
+  describe('column names', () => {
+    function headersBySection(data: ChSONDocument) {
+      render(<Cheatsheet data={data} />)
+      return screen
+        .getAllByRole('table')
+        .map((table) =>
+          Array.from(table.querySelectorAll('th')).map((th) => th.textContent),
+        )
+    }
+
+    function withLabels(
+      labels: Pick<ChSONDocument, 'anchorLabel' | 'contentLabel'>,
+      ...sectionLabels: Pick<Section, 'anchorLabel' | 'contentLabel'>[]
+    ): ChSONDocument {
+      const sections: Section[] = sectionLabels.map((section, i) => ({
+        title: `Section ${i}`,
+        ...section,
+        entries: [{ anchor: 'git status', content: 'Show status' }],
+      }))
+      return {
+        title: 'Git',
+        publicationDate: '2026-01-01' as ChSONDocument['publicationDate'],
+        description: 'Core git commands',
+        ...labels,
+        sections: sections as ChSONDocument['sections'],
+      }
+    }
+
+    const named = { anchorLabel: 'Command', contentLabel: 'Description' }
+
+    it('uses the document names in every section without an override', () => {
+      expect(headersBySection(withLabels(named, {}, {}))).toEqual([
+        ['Command', 'Description'],
+        ['Command', 'Description'],
+      ])
+    })
+
+    it('uses both section names only in the section that overrides them', () => {
+      expect(
+        headersBySection(withLabels(named, { anchorLabel: 'Key', contentLabel: 'Action' }, {})),
+      ).toEqual([
+        ['Key', 'Action'],
+        ['Command', 'Description'],
+      ])
+    })
+
+    it('falls back on each name on its own when a section overrides only one', () => {
+      expect(
+        headersBySection(withLabels(named, { anchorLabel: 'Key' }, { contentLabel: 'Action' })),
+      ).toEqual([
+        ['Key', 'Description'],
+        ['Command', 'Action'],
+      ])
+    })
+
+    it('falls back on the defaults when the document has no names', () => {
+      expect(
+        headersBySection(withLabels({}, {}, { anchorLabel: 'Key' }, { contentLabel: 'Action' })),
+      ).toEqual([
+        ['Anchor', 'Content'],
+        ['Key', 'Content'],
+        ['Anchor', 'Action'],
+      ])
+    })
   })
 
   it('does not show a More column for unsafe url alone', () => {

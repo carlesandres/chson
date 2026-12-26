@@ -13,11 +13,16 @@
       "default": "./schema/chson.schema.json"
     },
     "./chson.schema.json": "./schema/chson.schema.json",
-    "./types": "./types/index.d.ts"
+    "./types": "./types/index.d.ts",
+    "./column-labels": {
+      "types": "./lib/column-labels.d.ts",
+      "default": "./lib/column-labels.js"
+    }
   },
   "files": [
     "schema",
     "types",
+    "lib",
     "LICENSE"
   ],
   "publishConfig": {

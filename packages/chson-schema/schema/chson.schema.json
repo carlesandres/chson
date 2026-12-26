@@ -79,12 +79,12 @@
     "anchorLabel": {
       "type": "string",
       "maxLength": 50,
-      "description": "Display name for the anchor column (default: 'Anchor', max 50 chars). Use 'Example' for code samples, 'Shortcut' for keyboard shortcuts, etc."
+      "description": "Display name for the anchor column (default: 'Anchor', max 50 chars). Use 'Example' for code samples, 'Shortcut' for keyboard shortcuts, etc. A section may override it with its own `anchorLabel`."
     },
     "contentLabel": {
       "type": "string",
       "maxLength": 50,
-      "description": "Display name for the content column (default: 'Content', max 50 chars). Use 'Description' for explanations, 'Action' for intent-based lookups, etc."
+      "description": "Display name for the content column (default: 'Content', max 50 chars). Use 'Description' for explanations, 'Action' for intent-based lookups, etc. A section may override it with its own `contentLabel`."
     },
     "formatHints": {
       "type": "object",
@@ -130,6 +130,16 @@
         "description": {
           "type": "string",
           "description": "Optional explanation of what this section covers."
+        },
+        "anchorLabel": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Optional. Display name for the anchor column in this section only (max 50 chars), overriding the document's `anchorLabel`. Leave it out when it is the same as the document's. Each column name falls back on its own: this section's, then the document's, then 'Anchor'."
+        },
+        "contentLabel": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Optional. Display name for the content column in this section only (max 50 chars), overriding the document's `contentLabel`. Leave it out when it is the same as the document's. Each column name falls back on its own: this section's, then the document's, then 'Content'."
         },
         "entries": {
           "type": "array",

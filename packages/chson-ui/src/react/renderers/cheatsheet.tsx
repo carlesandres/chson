@@ -23,10 +23,10 @@ export interface CheatsheetProps {
 
 /**
  * Cheatsheet renderer: optional intro, then section cards with anchor | content | optional More (popover).
+ * Each section shows its own column names when it sets them, else the document's.
  * The More column is omitted per section when no entry has details or a safe url.
  */
 export function Cheatsheet({ data, className }: CheatsheetProps) {
-  const { anchorLabel, contentLabel } = getLabels(data)
   const { anchorFormat, contentFormat } = inferColumnFormats(data)
   const sections = getSections(data)
 
@@ -43,6 +43,7 @@ export function Cheatsheet({ data, className }: CheatsheetProps) {
       ) : null}
       {sections.map((section, sectionIdx) => {
         const entries = getEntries(section)
+        const { anchorLabel, contentLabel } = getLabels(data, section)
         const showMoreColumn = entries.some((entry) => hasEntryMore(entry.details, entry.url))
 
         return (

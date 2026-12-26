@@ -347,6 +347,58 @@ describe('ChSON Schema', () => {
     })
   })
 
+  describe('Section column names', () => {
+    const withSection = (section) => ({
+      title: 'Test',
+      publicationDate: '2024-01-01',
+      description: 'Test',
+      anchorLabel: 'Command',
+      contentLabel: 'Description',
+      sections: [{ title: 'S', ...section, entries: [{ anchor: 'a', content: 'b' }] }]
+    })
+
+    it.each(['anchorLabel', 'contentLabel'])('gives section %s the same type and limit as the document field', (field) => {
+      const sectionField = schema.$defs.section.properties[field]
+      const documentField = schema.properties[field]
+      expect(sectionField.type).toBe(documentField.type)
+      expect(sectionField.maxLength).toBe(documentField.maxLength)
+      expect(sectionField.maxLength).toBe(50)
+      expect(sectionField.minLength).toBe(documentField.minLength)
+      expect(schema.$defs.section.required).not.toContain(field)
+    })
+
+    it.each(['anchorLabel', 'contentLabel'])('describes section %s as a per-section override to leave out when equal', (field) => {
+      const description = schema.$defs.section.properties[field].description
+      expect(description).toContain('in this section only')
+      expect(description).toContain(`overriding the document's \`${field}\``)
+      expect(description).toContain("Leave it out when it is the same as the document's")
+    })
+
+    it('accepts sections without overrides, with both and with only one', () => {
+      expect(validate(withSection({}))).toBe(true)
+      expect(validate(withSection({ anchorLabel: 'Key', contentLabel: 'Action' }))).toBe(true)
+      expect(validate(withSection({ anchorLabel: 'Key' }))).toBe(true)
+      expect(validate(withSection({ contentLabel: 'Action' }))).toBe(true)
+    })
+
+    it('accepts a section override when the document has no names', () => {
+      const doc = withSection({ anchorLabel: 'Key' })
+      delete doc.anchorLabel
+      delete doc.contentLabel
+      expect(validate(doc)).toBe(true)
+    })
+
+    it.each(['anchorLabel', 'contentLabel'])('accepts section %s at 50 characters and rejects 51', (field) => {
+      expect(validate(withSection({ [field]: 'a'.repeat(50) }))).toBe(true)
+      expect(validate(withSection({ [field]: 'a'.repeat(51) }))).toBe(false)
+      expect(validate.errors.some((err) => err.instancePath === `/sections/0/${field}` && err.keyword === 'maxLength')).toBe(true)
+    })
+
+    it.each(['anchorLabel', 'contentLabel'])('rejects a section %s that is not a string', (field) => {
+      expect(validate(withSection({ [field]: 7 }))).toBe(false)
+    })
+  })
+
   describe('Real cheatsheets validation (integration)', () => {
     const cheatsheetFiles = fs.existsSync(registryDir)
       ? collectChsonFiles(registryDir)

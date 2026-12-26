@@ -41,6 +41,34 @@ By default, renderers display "Anchor" and "Content" as column headers. You can 
 
 This makes the rendered output more intuitive for the specific type of cheatsheet.
 
+### Column Labels for One Section
+
+A section can set its own `anchorLabel` and `contentLabel` when its entries need different column names from the rest of the document. The override applies to that section only; every other section keeps the document's names.
+
+```json title="A section of Git config keys in a Git commands cheatsheet"
+{
+  "anchorLabel": "Command",
+  "contentLabel": "Description",
+  "sections": [
+    {
+      "title": "Daily Workflow",
+      "entries": [
+        { "anchor": "git status", "content": "Show working tree status" }
+      ]
+    },
+    {
+      "title": "Configuration",
+      "anchorLabel": "Setting",
+      "entries": [
+        { "anchor": "user.name", "content": "Name recorded in your commits" }
+      ]
+    }
+  ]
+}
+```
+
+Each name falls back on its own: the section's, then the document's, then the default (`"Anchor"` or `"Content"`). So the _Configuration_ table above shows **Setting | Description**, and _Daily Workflow_ shows **Command | Description**. Leave a section's label out when it is the same as the document's. Section labels have the same 50-character limit as the document's.
+
 ### Common Conventions
 
 | Cheatsheet Type    | anchorLabel       | contentLabel          |
