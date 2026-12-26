@@ -3,6 +3,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import schema from '@chson/schema' with { type: 'json' }
+import Ajv from 'ajv/dist/2020.js'
+import addFormats from 'ajv-formats'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { checkUpdated, compareDocumentDates, parseDocumentDate } from '../dates.js'
@@ -79,6 +82,9 @@ describe('updated: chson validate', () => {
     ['an earlier instant with a later written time', '2026-02-15T10:00:00+02:00', '2026-02-15T11:00:00+05:00'],
     ['a date-time on the day before the date', '2026-02-15', '2026-02-14T23:59:59Z'],
     ['a date the day before the date-time', '2026-02-15T00:00:00Z', '2026-02-14'],
+    ['an earlier date-time with a tab before the time', '2026-02-15T10:00:00Z', '2026-02-14\t10:00:00Z'],
+    ['an earlier date-time with a newline before the time', '2026-02-15T10:00:00Z', '2026-02-14\n10:00:00Z'],
+    ['a leap second just before the next minute', '2017-01-01T00:00:00Z', '2016-12-31T23:59:60Z'],
   ])('rejects %s', (_name, publicationDate, updated) => {
     const result = validateDates({ publicationDate, updated })
     expect(result.status).toBe(1)
@@ -183,6 +189,9 @@ describe('updated: date comparison', () => {
       '2026-02-15T11:00:00+01:00',
       '2026-02-15T10:00:00-00:00',
       '2026-02-15T10:00:00.000Z',
+      '2026-02-15\t10:00:00Z',
+      '2026-02-15\n10:00:00Z',
+      '2026-02-15\u00a010:00:00Z',
     ]) {
       expect(parseDocumentDate(same).instant, same).toEqual(instant)
     }
@@ -194,8 +203,31 @@ describe('updated: date comparison', () => {
     expect(compareDocumentDates('0050-01-01T00:00:00Z', '1950-01-01T00:00:00Z')).toBeLessThan(0)
   })
 
-  it('treats a leap second as later than the second before it', () => {
-    expect(compareDocumentDates('2016-12-31T23:59:60Z', '2016-12-31T23:59:59Z')).toBeGreaterThan(0)
+  it('orders a leap second after the second before it and before the next minute', () => {
+    expect(compareDocumentDates('2016-12-31T23:59:60Z', '2016-12-31T23:59:59.999Z')).toBeGreaterThan(0)
+    expect(compareDocumentDates('2016-12-31T23:59:60.5Z', '2016-12-31T23:59:60.25Z')).toBeGreaterThan(0)
+    expect(compareDocumentDates('2016-12-31T23:59:60Z', '2017-01-01T00:00:00Z')).toBeLessThan(0)
+    expect(compareDocumentDates('2017-01-01T00:59:60+01:00', '2016-12-31T23:59:60Z')).toBe(0)
+  })
+
+  it('reads every value the schema accepts, so no valid pair escapes the check', () => {
+    const ajv = new Ajv({ strict: false })
+    addFormats(ajv)
+    const isValid = ajv.compile(schema.properties.updated)
+    const separators = ['T', 't', ' ', '\t', '\n', '\r', '\f', '\v', '\u00a0', '\u2003', '\u2028', '\ufeff']
+    const offsets = ['Z', 'z', '+01', '-0130', '+05:45', '-00:00']
+    const accepted = ['2024-02-29']
+    for (const separator of separators) {
+      for (const offset of offsets) {
+        accepted.push(`2024-02-29${separator}10:20:30.123${offset}`, `2024-02-29${separator}00:00:00${offset}`)
+      }
+      // The schema accepts a leap second only at 23:59:60 UTC.
+      accepted.push(`2016-12-31${separator}23:59:60Z`, `2017-01-01${separator}00:59:60+01:00`)
+    }
+    for (const value of accepted) {
+      expect(isValid(value), JSON.stringify(value)).toBe(true)
+      expect(parseDocumentDate(value), JSON.stringify(value)).not.toBeNull()
+    }
   })
 
   it('compares fractions of a second of different lengths', () => {
@@ -203,7 +235,7 @@ describe('updated: date comparison', () => {
     expect(compareDocumentDates('2026-02-15T10:00:00.10Z', '2026-02-15T10:00:00.09Z')).toBeGreaterThan(0)
   })
 
-  it('returns no problem when either value cannot be read', () => {
+  it('returns no problem for values the schema rejects', () => {
     expect(checkUpdated('soon', '2026-02-15')).toEqual([])
     expect(checkUpdated('2026-02-15', 'soon')).toEqual([])
   })

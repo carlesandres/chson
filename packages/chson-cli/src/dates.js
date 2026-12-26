@@ -1,13 +1,15 @@
-// The forms the schema's `date` and `date-time` formats accept. The schema also
-// checks the calendar (no 2026-02-30), so callers validate against it first.
+// The forms the schema's `date` and `date-time` formats accept, including any one
+// whitespace character between date and time. The schema also checks the calendar
+// (no 2026-02-30), so callers validate against it first.
 const DATE_PATTERN =
-  /^(\d{4})-(\d{2})-(\d{2})(?:[Tt ](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2})(?::?(\d{2}))?))?$/;
+  /^(\d{4})-(\d{2})-(\d{2})(?:[Tt\s](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2})(?::?(\d{2}))?))?$/;
 
 /**
  * Reads a `publicationDate` or `updated` value the schema has already accepted.
  * @param {string} value
- * @returns {{ calendarDate: string, instant: { seconds: number, fraction: string } | null } | null}
+ * @returns {{ calendarDate: string, instant: { seconds: number, leap: boolean, fraction: string } | null } | null}
  *   `instant` is null for a plain date; the result is null when the value has neither form.
+ *   A leap second (:60) is kept as second :59 with `leap` set, so it stays before the next minute.
  */
 export function parseDocumentDate(value) {
   const match = DATE_PATTERN.exec(value);
@@ -21,12 +23,13 @@ export function parseDocumentDate(value) {
   // setUTCFullYear, unlike Date.UTC, keeps years 0–99 as written.
   const date = new Date(0);
   date.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
-  date.setUTCHours(Number(hours), Number(minutes), Number(seconds), 0);
+  const leap = seconds === "60";
+  date.setUTCHours(Number(hours), Number(minutes), leap ? 59 : Number(seconds), 0);
   const offsetSeconds = (Number(offsetHours) * 60 + Number(offsetMinutes)) * 60 * (sign === "-" ? -1 : 1);
 
   return {
     calendarDate,
-    instant: { seconds: date.getTime() / 1000 - offsetSeconds, fraction: fraction.replace(/0+$/, "") },
+    instant: { seconds: date.getTime() / 1000 - offsetSeconds, leap, fraction: fraction.replace(/0+$/, "") },
   };
 }
 
@@ -45,6 +48,7 @@ export function compareDocumentDates(a, b) {
   if (left.instant && right.instant) {
     const bySeconds = left.instant.seconds - right.instant.seconds;
     if (bySeconds !== 0) return bySeconds;
+    if (left.instant.leap !== right.instant.leap) return left.instant.leap ? 1 : -1;
     const length = Math.max(left.instant.fraction.length, right.instant.fraction.length);
     return compareStrings(left.instant.fraction.padEnd(length, "0"), right.instant.fraction.padEnd(length, "0"));
   }
